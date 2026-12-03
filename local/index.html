@@ -35,6 +35,10 @@ body { font-family: 'ABCOracle', sans-serif; background: #e8e8e8; color: #000; }
   gap: 20px; z-index: 1000;
 }
 #carga-msg { color: #fff; font-size: 15px; letter-spacing: .05em; }
+.carga-version {
+  position: absolute; bottom: 24px; left: 0; right: 0; text-align: center;
+  color: rgba(255,255,255,.4); font-size: 12px; letter-spacing: .05em;
+}
 #carga-err { color: #e74c3c; font-size: 13px; display: none; white-space: pre-wrap; text-align: center; }
 #btn-retry {
   display: none; padding: 10px 24px; background: #fff; color: #000;
@@ -307,18 +311,27 @@ body { font-family: 'ABCOracle', sans-serif; background: #e8e8e8; color: #000; }
   border-left: none; border-top: none; border-bottom: none;
   font-family: 'ABCOracle', sans-serif; font-size: 8.5pt; font-weight: normal;
 }
-.r-vacia { background: #f5f5f5; }
-.r-sigue { color: #9a9a9a; }
-.r-mueve { background: #e2e2e2; }
-.r-fin   { color: #000; }
-.r-nueva { background: #000; color: #fff; }
+/* Relleno = cómo EMPIEZA la hoja ese día · Texto = cómo ACABA esa noche */
+.resumen-tabla td { position: relative; height: 0.75cm; }
+.r-entra {
+  background: #000; color: #fff;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+/* Sin sesión: X grande dibujada con SVG (sale aunque no se impriman fondos) */
+.r-x { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.r-x line { stroke: #000; stroke-width: 1.1; vector-effect: non-scaling-stroke; }
+.resumen-leyenda h3 {
+  font-family: 'ABCOracle', sans-serif; font-weight: normal; font-size: 8pt;
+  letter-spacing: 0.5pt; margin: 0.25cm 0 0.05cm;
+}
 .resumen-leyenda {
   margin-top: 0.7cm; font-family: 'ABCOracle', sans-serif;
   font-size: 8.5pt; line-height: 2.1;
 }
 .r-muestra {
-  display: inline-block; width: 1.7cm; text-align: center;
-  border: 0.5pt solid #b0b0b0; padding: 2pt 0; margin-right: 8pt; font-size: 8pt;
+  display: inline-block; position: relative; vertical-align: middle;
+  width: 1.7cm; height: 0.5cm; line-height: 0.5cm; text-align: center;
+  border: 0.5pt solid #b0b0b0; margin-right: 8pt; font-size: 8pt;
 }
 .resumen-sello { margin-top: 0.5cm; font-size: 7.5pt; color: #777; }
 
@@ -333,7 +346,9 @@ body { font-family: 'ABCOracle', sans-serif; background: #e8e8e8; color: #000; }
   #resumen-preview .resumen-tabla td { padding: 6px 2px; }
   #resumen-preview .resumen-tabla th.r-peli { width: 32%; font-size: 10px; }
   #resumen-preview .resumen-leyenda { margin-top: 14px; font-size: 11px; line-height: 1.9; }
-  #resumen-preview .r-muestra { width: 58px; font-size: 10px; }
+  #resumen-preview .r-muestra { width: 58px; height: 18px; line-height: 18px; font-size: 10px; }
+  #resumen-preview .resumen-tabla td { height: 26px; }
+  #resumen-preview .resumen-leyenda h3 { font-size: 10px; margin: 8px 0 2px; }
   #resumen-preview .resumen-sello { margin-top: 10px; font-size: 10px; }
 }
 
@@ -517,6 +532,7 @@ body { font-family: 'ABCOracle', sans-serif; background: #e8e8e8; color: #000; }
 .en-cab{text-align:center;}
 .en-babel{font-family:'ABCSolar',sans-serif;font-size:64px;letter-spacing:-2px;line-height:1;}
 .en-sub{margin-top:10px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.55);}
+#entrada .en-version{margin-top:6px;letter-spacing:1px;text-transform:none;}
 .en-pasos{margin:0;padding-left:20px;font-size:14px;line-height:1.6;color:rgba(255,255,255,.85);}
 .en-pasos li{margin-bottom:4px;}
 .en-pasos b{font-weight:700;color:#fff;}
@@ -572,6 +588,7 @@ body { font-family: 'ABCOracle', sans-serif; background: #e8e8e8; color: #000; }
   <div id="carga-msg">Conectando con cinesbabel.com…</div>
   <div id="carga-err"></div>
   <button id="btn-retry" onclick="arrancar()">Reintentar</button>
+  <div class="carga-version version-copia"></div>
 </div>
 
 
@@ -581,6 +598,7 @@ body { font-family: 'ABCOracle', sans-serif; background: #e8e8e8; color: #000; }
     <div class="en-cab">
       <div class="en-babel">Babel</div>
       <div class="en-sub">Horarios Taquilla · versión local</div>
+      <div class="en-sub en-version version-copia"></div>
     </div>
     <ol class="en-pasos">
       <li><b>Solo la primera vez:</b> arrastra este botón a la barra de marcadores del navegador:
@@ -637,7 +655,7 @@ body { font-family: 'ABCOracle', sans-serif; background: #e8e8e8; color: #000; }
   <button id="sb-status" onclick="abrirSbModal()">
     <span id="sb-dot">⚫</span><span id="sb-label">Base de datos</span>
   </button>
-  <div id="version-label">v1.11 · local · Desarrollado por Pablo Goitia</div>
+  <div id="version-label">v1.14 · local · Desarrollado por Pablo Goitia</div>
 </div>
 
 <!-- Modal configuración Supabase -->
@@ -708,6 +726,14 @@ body { font-family: 'ABCOracle', sans-serif; background: #e8e8e8; color: #000; }
 <div id="carteles"></div>
 
 <script>
+// El número de versión solo se escribe en #version-label; aquí se copia
+// a la pantalla de carga (y a la de entrada en la versión local).
+document.querySelectorAll('.version-copia').forEach(el => {
+  const v = document.getElementById('version-label').textContent.split(' · Desarrollado')[0];
+  // En la pantalla de entrada ya pone "versión local" justo encima
+  el.textContent = el.classList.contains('en-version') ? v.split(' · ')[0] : v;
+});
+
 // ════════════════════════════════════════════
 // SCRAPING (idéntico al Cartelera Generator)
 // ════════════════════════════════════════════
@@ -1633,20 +1659,30 @@ function contarCarteles() {
 // ════════════════
 
 function extraerSubtitulo(tituloCompleto) {
-  // Patrones: "Prefijo — Título", "Prefijo – Título", "Prefijo: Título"
-  // Solo si el prefijo tiene espacios (es una frase, no una palabra)
-  const patrones = [/ — /, / – /, /: /];
-  for (const pat of patrones) {
-    const idx = tituloCompleto.search(pat);
-    if (idx > 0) {
-      const prefijo = tituloCompleto.substring(0, idx).trim();
-      const resto = tituloCompleto.substring(idx).replace(pat, '').trim();
-      if (prefijo.includes(' ') && prefijo.length < 60 && resto.length >= 3) {
-        return { subtitulo: prefijo, titulo: resto };
-      }
+  const t = tituloCompleto.trim();
+
+  // 1) Raya o guion rodeado de espacios: "Babelitos – Título",
+  //    "Cine familiar – Título", "30 años 30 películas – Título".
+  //    Es el separador que usa la web para ciclos y sesiones especiales,
+  //    así que vale aunque el prefijo sea una sola palabra (Babelitos).
+  //    Se corta en la PRIMERA raya: los dos puntos que vengan después
+  //    son parte del título de la película.
+  const raya = t.match(/^(.+?)\s+[—–-]\s+(.+)$/);
+  if (raya && raya[1].length < 60 && raya[2].trim().length >= 3) {
+    return { subtitulo: raya[1].trim(), titulo: raya[2].trim() };
+  }
+
+  // 2) Dos puntos: "Prefijo: Título", solo si el prefijo tiene varias
+  //    palabras, para no partir títulos como "Misión: Imposible".
+  const idx = t.indexOf(': ');
+  if (idx > 0) {
+    const prefijo = t.slice(0, idx).trim();
+    const resto = t.slice(idx + 2).trim();
+    if (prefijo.includes(' ') && prefijo.length < 60 && resto.length >= 3) {
+      return { subtitulo: prefijo, titulo: resto };
     }
   }
-  return { subtitulo: '', titulo: tituloCompleto };
+  return { subtitulo: '', titulo: t };
 }
 
 // ════════════════
@@ -1744,41 +1780,44 @@ function buildCartelHTML(item) {
 // RESUMEN SEMANAL
 // ════════════════
 
-// Para cada película y cada día del rango decide qué hacer con la hoja
-// al descolgarla esa noche:
-//   sigue  → mañana lleva los mismos horarios, no se toca
-//   → día  → vuelve a hacer falta más adelante: a la funda de ese día
-//   tirar  → no se repite dentro del rango
+// Cada casilla habla de la hoja colgada ese día, en dos capas:
+//   Relleno → cómo EMPIEZA (la noche anterior)
+//     negro  = ese día se cuelga una hoja nueva (distinta a la de ayer,
+//              recién impresa o sacada de una funda)
+//     blanco = sigue la hoja del día anterior
+//     X      = ese día no hay sesión
+//   Texto → cómo ACABA (esa noche, al colgar el día siguiente)
+//     vacío  = mañana sigue colgada, no se toca
+//     → J 10 = se descuelga y va a la funda de ese día
+//     tirar  = se descuelga y a la basura
 function calcularResumen(carteles) {
   const rango = fechasEnRango();
   // Orden de la cartelera, no el orden en que se fueron clicando
   const titulos = enRango.map(p => p.titulo).filter(t => sel.includes(t));
 
   const firmaDe = new Map();   // "titulo|dia" → firma
-  const nuevas  = new Set();   // "titulo|dia" de las hojas recién impresas
-  carteles.forEach(c => {
-    const k = c.pelicula.titulo + '|' + c.dia;
-    firmaDe.set(k, c.firma);
-    if (c.esNuevo) nuevas.add(k);
-  });
+  carteles.forEach(c => firmaDe.set(c.pelicula.titulo + '|' + c.dia, c.firma));
+  const f = (t, i) => (i >= 0 && i < rango.length) ? firmaDe.get(t + '|' + rango[i]) : undefined;
 
-  const filas = titulos.map(titulo => {
-    const celdas = rango.map((dia, i) => {
-      const firma = firmaDe.get(titulo + '|' + dia);
-      if (!firma) return { estado: 'vacia', texto: '' };
-      const nueva = nuevas.has(titulo + '|' + dia);
-      // ¿Mañana sigue colgada exactamente la misma hoja?
-      if (firmaDe.get(titulo + '|' + rango[i + 1]) === firma)
-        return { estado: 'sigue', texto: 'sigue', nueva };
-      // ¿Vuelve a hacer falta algún día posterior del rango?
-      for (let j = i + 2; j < rango.length; j++) {
-        if (firmaDe.get(titulo + '|' + rango[j]) === firma)
-          return { estado: 'mueve', texto: '→ ' + diaCorto(rango[j]), nueva };
+  const filas = titulos.map(t => {
+    const celdas = rango.map((_, i) => {
+      const hoy = f(t, i);
+      if (!hoy) return { sinSesion: true };
+      const entra = f(t, i - 1) !== hoy;
+      let texto = '';
+      if (f(t, i + 1) !== hoy) {               // esta noche se descuelga
+        texto = 'tirar';
+        for (let k = i + 2; k < rango.length; k++)
+          if (f(t, k) === hoy) { texto = '→ ' + diaCorto(rango[k]); break; }
       }
-      return { estado: 'fin', texto: 'tirar', nueva };
+      return { entra, texto };
     });
-    return { titulo: extraerSubtitulo(titulo).titulo, celdas };
+    return { completo: t, titulo: extraerSubtitulo(t).titulo, celdas };
   });
+  // Babelitos y Cine familiar pueden ser la misma película: sin el prefijo,
+  // las dos filas se llamarían igual. En ese caso se muestra el título completo.
+  const repetidos = filas.map(x => x.titulo).filter((x, i, arr) => arr.indexOf(x) !== i);
+  filas.forEach(x => { if (repetidos.includes(x.titulo)) x.titulo = x.completo; });
 
   return { dias: rango, filas };
 }
@@ -1796,23 +1835,25 @@ function selloFechaHora() {
   return `${d.getDate()} ${MESES[d.getMonth()].toLowerCase()} ${d.getFullYear()} · ${dosDig(d.getHours())}:${dosDig(d.getMinutes())}`;
 }
 
+const SVG_X = '<svg class="r-x" viewBox="0 0 100 100" preserveAspectRatio="none">' +
+  '<line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg>';
+
 function buildResumenHTML(carteles) {
   const { dias, filas } = calcularResumen(carteles);
   if (!filas.length || !dias.length) return '';
 
+  const celda = c => c.sinSesion
+    ? `<td>${SVG_X}</td>`
+    : `<td${c.entra ? ' class="r-entra"' : ''}>${esc(c.texto)}</td>`;
+
   const cabecera = dias.map(d => `<th>${esc(d)}</th>`).join('');
-  const cuerpo = filas.map(f => {
-    const celdas = f.celdas.map(c => {
-      if (c.estado === 'vacia') return '<td class="r-vacia"></td>';
-      const cls = 'r-' + c.estado + (c.nueva ? ' r-nueva' : '');
-      return `<td class="${cls}">${esc(c.texto)}</td>`;
-    }).join('');
-    return `<tr><th class="r-peli">${esc(f.titulo)}</th>${celdas}</tr>`;
-  }).join('');
+  const cuerpo = filas.map(f =>
+    `<tr><th class="r-peli">${esc(f.titulo)}</th>${f.celdas.map(celda).join('')}</tr>`).join('');
 
   const titulo = dias.length > 1
     ? `Carteles · ${esc(dias[0])} – ${esc(dias[dias.length - 1])}`
     : `Carteles · ${esc(dias[0])}`;
+  const ejemplo = esc(diaCorto(dias[dias.length - 1]));
 
   return `<div class="resumen-hoja">
     <h2>${titulo}</h2>
@@ -1821,11 +1862,14 @@ function buildResumenHTML(carteles) {
       <tbody>${cuerpo}</tbody>
     </table>
     <div class="resumen-leyenda">
-      <div><span class="r-muestra r-nueva">sigue</span>Hoja recién impresa: va a la funda de ese día</div>
-      <div><span class="r-muestra r-mueve">→ ${esc(diaCorto(dias[dias.length - 1]))}</span>Esa noche pasa a la funda del día indicado</div>
-      <div><span class="r-muestra r-sigue">sigue</span>No se toca: al día siguiente lleva los mismos horarios</div>
-      <div><span class="r-muestra r-fin">tirar</span>No vuelve a hacer falta en este rango</div>
-      <div><span class="r-muestra r-vacia">&nbsp;</span>Sin sesión ese día</div>
+      <h3>RELLENO · CÓMO EMPIEZA LA HOJA ESE DÍA</h3>
+      <div><span class="r-muestra r-entra">&nbsp;</span>Se cuelga una hoja nueva</div>
+      <div><span class="r-muestra">&nbsp;</span>Sigue la hoja del día anterior</div>
+      <div><span class="r-muestra">${SVG_X}</span>No hay sesión</div>
+      <h3>TEXTO · QUÉ HACER CON LA HOJA ESA NOCHE</h3>
+      <div><span class="r-muestra">&nbsp;</span>Mañana sigue colgada: no se toca</div>
+      <div><span class="r-muestra">→ ${ejemplo}</span>Se descuelga y va a la funda de ese día</div>
+      <div><span class="r-muestra">tirar</span>Se descuelga y se tira</div>
     </div>
     <div class="resumen-sello">Generado el ${esc(selloFechaHora())}</div>
   </div>`;
